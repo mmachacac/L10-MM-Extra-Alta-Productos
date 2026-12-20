@@ -81,6 +81,38 @@ export default function FormularioAlta({ llave, onCreado }) {
     //         - otro ErrorApi: `La API respondió con un error (${error.status}).`
     //         - cualquier otro error (fetch no pudo conectar): "No se pudo conectar con la API."
     //         Lo escrito en el formulario NO se borra si algo falla.
+    if (error instanceof ErrorApi) {
+      if (error.status === 400) {
+        const erroresApi = {};
+
+        for (const [campo, mensajes] of Object.entries(error.cuerpo ?? {})) {
+          erroresApi[campo] = Array.isArray(mensajes)
+            ? mensajes.join(" ")
+            : String(mensajes);
+        }
+
+        setErrores(erroresApi);
+        setAviso({
+          tipo: "error",
+          texto: "La API rechazó el producto: revisen los campos marcados.",
+        });
+      } else if (error.status === 401 || error.status === 403) {
+        setAviso({
+          tipo: "error",
+          texto: "Necesitas una llave válida para dar de alta productos.",
+        });
+      } else {
+        setAviso({
+          tipo: "error",
+          texto: `La API respondió con un error (${error.status}).`,
+        });
+      }
+    } else {
+      setAviso({
+        tipo: "error",
+        texto: "No se pudo conectar con la API.",
+      });
+    }
     } finally {
       setEnviando(false);
     }

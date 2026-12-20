@@ -8,6 +8,10 @@ export async function listarProductos() {
   const respuesta = await fetch(`${API_URL}/api/productos/`);
   // TODO 12. Si la respuesta no es ok, lanzar new ErrorApi(respuesta.status, cuerpo), donde cuerpo es el JSON
   //          que mandó la API (o null si no mandó JSON). Si es ok, devolver la lista.
+  if (!respuesta.ok) {
+    const cuerpo = await respuesta.json().catch(() => null);
+    throw new ErrorApi(respuesta.status, cuerpo);
+  }
   return respuesta.json();
 }
 
@@ -18,5 +22,19 @@ export async function crearProducto(datos, llave) {
   //            - el cuerpo: JSON.stringify(datos)
   //          Si la respuesta no es ok, lanzar ErrorApi con el código y el JSON del error (el 400 de DRF trae
   //          {"campo": ["mensaje"]}). Si es ok, devolver el producto creado, que ya trae el id que le dio la API.
-  throw new Error("crearProducto: todavía no está hecho (TODO 13)");
+  const respuesta = await fetch(`${API_URL}/api/productos/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Token ${llave}`,
+    },
+    body: JSON.stringify(datos),
+  });
+
+  if (!respuesta.ok) {
+    const cuerpo = await respuesta.json().catch(() => null);
+    throw new ErrorApi(respuesta.status, cuerpo);
+  }
+
+  return respuesta.json();
 }
